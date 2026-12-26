@@ -1,7 +1,7 @@
 """Tests for the parser of BLE advertisements in BTHome V2 format."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
@@ -21,7 +21,7 @@ from sensor_state_data import (
 )
 
 from bthome_ble.const import ExtendedSensorDeviceClass
-from bthome_ble.parser import BTHomeBluetoothDeviceData, EncryptionScheme
+from bthome_ble.parser import BTHomeBluetoothDeviceData, BTHomeVersion, EncryptionScheme
 
 ADVERTISEMENT_TIME = 1709331995.5181565
 
@@ -34,6 +34,7 @@ KEY_BINARY_POWER = DeviceKey(key="power", device_id=None)
 KEY_BINARY_WINDOW = DeviceKey(key="window", device_id=None)
 KEY_BUTTON = DeviceKey(key="button", device_id=None)
 KEY_CO2 = DeviceKey(key="carbon_dioxide", device_id=None)
+KEY_COMMAND = DeviceKey(key="command", device_id=None)
 KEY_DIMMER = DeviceKey(key="dimmer", device_id=None)
 KEY_DISTANCE = DeviceKey(key="distance", device_id=None)
 KEY_COUNT = DeviceKey(key="count", device_id=None)
@@ -68,6 +69,10 @@ KEY_VOLUME_FLOW_RATE = DeviceKey(key="volume_flow_rate", device_id=None)
 KEY_VOLUME_STORAGE = DeviceKey(key="volume_storage", device_id=None)
 KEY_WATER = DeviceKey(key="water", device_id=None)
 KEY_CONDUCTIVITY = DeviceKey(key="conductivity", device_id=None)
+KEY_LIGHT_LEVEL = DeviceKey(key="light_level", device_id=None)
+KEY_SETTINGS_REVISION = DeviceKey(key="settings_revision", device_id=None)
+KEY_FREQUENCY = DeviceKey(key="frequency", device_id=None)
+KEY_PROGRESS = DeviceKey(key="progress", device_id=None)
 
 
 @pytest.fixture(autouse=True)
@@ -157,6 +162,44 @@ def test_encryption_downgrade_fails():
 
     assert not device.supported(advertisement)
     assert not device.bindkey_verified
+
+
+def test_downgrade_detected_flag_v2():
+    """Test that downgrade_detected flag is set correctly for v2."""
+    bindkey = "231d39c1d7cc1ab1aee224cd096db932"
+
+    # Encrypted v2 advertisement
+    encrypted_data = b"\x41\xc8i\xd3~\xa5\xf8\x8e'\x16)\xec\xf2z\x85"
+    encrypted_adv = bytes_to_service_info(
+        payload=encrypted_data,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+
+    # Unencrypted v2 advertisement
+    unencrypted_data = b"\x40\x04\x13\x8a\x01"
+    unencrypted_adv = bytes_to_service_info(
+        payload=unencrypted_data,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+
+    device = BTHomeBluetoothDeviceData(bindkey=bytes.fromhex(bindkey))
+
+    # Encrypted → should not set flag
+    assert device.supported(encrypted_adv)
+    device.update(encrypted_adv)
+    assert not device.downgrade_detected
+
+    # Unencrypted → should set flag
+    # Note: supported() still returns True (it's valid BTHome format)
+    # but update() blocks the data and sets the flag
+    device.update(unencrypted_adv)
+    assert device.downgrade_detected
+
+    # Encrypted resumes → should clear flag
+    device.update(encrypted_adv)  # type: ignore[unreachable]  # update() changes flag
+    assert not device.downgrade_detected
 
 
 def test_sleepy_device():
@@ -540,7 +583,7 @@ def test_bindkey_verified_can_be_unset():
 
 
 def test_same_service_data(caplog):
-    """Test BTHome parser with the same service data."""
+    """Test BTHome parser with the same encryption counter."""
     bindkey = "231d39c1d7cc1ab1aee224cd096db932"
     data_string = b"\x41\xe4\x45\xf3\xc9\x96\x2b\x33\x22\x11\x00\x6c\x7c\x45\x19"
     advertisement = bytes_to_service_info(
@@ -559,13 +602,14 @@ def test_same_service_data(caplog):
         data_string,
         local_name="TEST DEVICE",
         address="54:48:E6:8F:80:A5",
+        time=ADVERTISEMENT_TIME + 5,
     )
     assert device.supported(advertisement)
     assert device.bindkey_verified
     assert device.encryption_counter == 1122867
     assert (
-        "TEST DEVICE 80A5: The service data is the same as the previous service data. "
-        "Skipping this BLE advertisement." in caplog.text
+        "TEST DEVICE 80A5: The encrypted service data is the same as the previous "
+        "service data. Skipping this BLE advertisement." in caplog.text
     )
 
 
@@ -621,10 +665,56 @@ def test_decreasing_encryption_counter(caplog):
     # encryption counter should not be updated as it is lower
     assert device.encryption_counter == 1122867
     assert (
-        "TEST DEVICE 80A5: The new encryption counter (1122866) is lower than the previous value "
-        "(1122867). The data might be compromised. BLE advertisement will be skipped."
-        in caplog.text
+        "TEST DEVICE 80A5: The new encryption counter (1122866) is smaller than the "
+        "previous value (1122867). The data might be compromised. BLE advertisement will "
+        "be skipped." in caplog.text
     )
+
+
+def test_manual_reset_encryption_counter(caplog):
+    """Test that reset_encryption_counter() accepts an otherwise lower counter.
+
+    Simulates a battery replacement on a device that seeds the AES-CCM
+    counter with a random value: the new counter is lower than the tracked
+    one, so the next advertisement is normally dropped as a replay. After
+    calling reset_encryption_counter(), the advertisement is accepted.
+    """
+    bindkey = "231d39c1d7cc1ab1aee224cd096db932"
+    high_counter_adv = b"\x41\xe4\x45\xf3\xc9\x96\x2b\x33\x22\x11\x00\x6c\x7c\x45\x19"
+    advertisement = bytes_to_service_info(
+        high_counter_adv,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+
+    device = BTHomeBluetoothDeviceData(bindkey=bytes.fromhex(bindkey))
+    assert device.supported(advertisement)
+    assert device.bindkey_verified
+    assert device.encryption_counter == 1122867
+
+    lower_counter_adv = b"\x41\x72\x3d\x30\x35\xfb\x88\x32\x22\x11\x00\x9e\x74\x14\xc0"
+    advertisement = bytes_to_service_info(
+        lower_counter_adv,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+    assert device.supported(advertisement)
+    # rejected — counter dropped from 1122867 to 1122866
+    assert device.encryption_counter == 1122867
+
+    device.reset_encryption_counter()
+    assert device.encryption_counter == 0
+    # bindkey is still valid — only the replay-protection counter was reset
+    assert device.bindkey_verified
+
+    advertisement = bytes_to_service_info(
+        lower_counter_adv,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+    assert device.supported(advertisement)
+    assert device.bindkey_verified
+    assert device.encryption_counter == 1122866
 
 
 def test_reset_encryption_counter(caplog):
@@ -1934,6 +2024,49 @@ def test_bthome_event_button_long_press(caplog):
     )
 
 
+def test_shelly_blu_button_zb(caplog):
+    """Test BTHome parser for an event of a long press on a button without encryption."""
+    data_string = b"\x40\x3a\x04"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="SBBT-102C", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="Shelly BLU Button1 ZB 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="Shelly BLU Button1 ZB 18B2",
+                manufacturer="Shelly",
+                model="BLU Button1 ZB",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_BUTTON: Event(
+                device_key=KEY_BUTTON,
+                name="Button",
+                event_type="long_press",
+                event_properties=None,
+            ),
+        },
+    )
+
+
 def test_bthome_event_triple_button_device(caplog):
     """
     Test BTHome parser for an event of a triple button device where
@@ -2029,6 +2162,101 @@ def test_bthome_event_button_hold_press(caplog):
     )
 
 
+def test_bthome_event_button_hold_release(caplog):
+    """Test BTHome parser for an event of releasing a held button without encryption."""
+    data_string = b"\x40\x3a\x81"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="SBBT-004CUS", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="Shelly BLU RC Button 4 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="Shelly BLU RC Button 4 18B2",
+                manufacturer="Shelly",
+                model="BLU RC Button 4",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_BUTTON: Event(
+                device_key=KEY_BUTTON,
+                name="Button",
+                event_type="hold_release",
+                event_properties=None,
+            ),
+        },
+    )
+
+
+def test_bthome_event_triple_button_device_hold_release(caplog):
+    """
+    Test BTHome parser for an event of a triple button device where
+    the 1st button is held and the 2nd button is released after holding.
+    """
+    data_string = b"\x40\x3a\x80\x3a\x81\x3a\x00"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="SBBT-004CEU", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="Shelly BLU Wall Switch 4 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="Shelly BLU Wall Switch 4 18B2",
+                manufacturer="Shelly",
+                model="BLU Wall Switch 4",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            DeviceKey(key="button_1", device_id=None): Event(
+                device_key=DeviceKey(key="button_1", device_id=None),
+                name="Button 1",
+                event_type="hold_press",
+                event_properties=None,
+            ),
+            DeviceKey(key="button_2", device_id=None): Event(
+                device_key=DeviceKey(key="button_2", device_id=None),
+                name="Button 2",
+                event_type="hold_release",
+                event_properties=None,
+            ),
+        },
+    )
+
+
 def test_bthome_event_dimmer_rotate_left_3_steps(caplog):
     """Test BTHome parser for an event rotating a dimmer 3 steps left."""
     data_string = b"\x40\x3c\x01\x03"
@@ -2067,6 +2295,50 @@ def test_bthome_event_dimmer_rotate_left_3_steps(caplog):
                 name="Dimmer",
                 event_type="rotate_left",
                 event_properties={"steps": 3},
+            ),
+        },
+    )
+
+
+def test_bthome_event_dimmer_rotate_right_high_steps(caplog):
+    """Steps is an unsigned byte; values >127 must not wrap to negative."""
+    # 0x3C dimmer object: event_type=0x02 (rotate_right), steps=0xC8 (=200)
+    data_string = b"\x40\x3c\x02\xc8"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_DIMMER: Event(
+                device_key=KEY_DIMMER,
+                name="Dimmer",
+                event_type="rotate_right",
+                event_properties={"steps": 200},
             ),
         },
     )
@@ -2374,6 +2646,49 @@ def test_bthome_speed(caplog):
         entity_values={
             KEY_SPEED: SensorValue(
                 device_key=KEY_SPEED, name="Speed", native_value=133.9
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_speed_signed(caplog):
+    """Test BTHome parser for signed, hi-res speed in m/s."""
+    data_string = b"\x40\x62\x40\x99\xdf\xff"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SPEED: SensorDescription(
+                device_key=KEY_SPEED,
+                device_class=SensorDeviceClass.SPEED,
+                native_unit_of_measurement=Units.SPEED_METERS_PER_SECOND,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SPEED: SensorValue(
+                device_key=KEY_SPEED, name="Speed", native_value=-2.123456
             ),
             KEY_SIGNAL_STRENGTH: SensorValue(
                 device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
@@ -2887,7 +3202,7 @@ def test_bthome_timestamp(caplog):
             KEY_TIMESTAMP: SensorValue(
                 device_key=KEY_TIMESTAMP,
                 name="Timestamp",
-                native_value=datetime(2023, 5, 14, 19, 41, 17, tzinfo=timezone.utc),
+                native_value=datetime(2023, 5, 14, 19, 41, 17, tzinfo=UTC),
             ),
             KEY_SIGNAL_STRENGTH: SensorValue(
                 device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
@@ -2931,6 +3246,49 @@ def test_bthome_acceleration(caplog):
         entity_values={
             KEY_ACCELERATION: SensorValue(
                 device_key=KEY_ACCELERATION, name="Acceleration", native_value=22.151
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_acceleration_signed(caplog):
+    """Test BTHome parser for signed, hi-res acceleration in m/s°."""
+    data_string = b"\x40\x63\x00\x57\xd0\xff"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_ACCELERATION: SensorDescription(
+                device_key=KEY_ACCELERATION,
+                device_class=SensorDeviceClass.ACCELERATION,
+                native_unit_of_measurement=Units.ACCELERATION_METERS_PER_SQUARE_SECOND,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_ACCELERATION: SensorValue(
+                device_key=KEY_ACCELERATION, name="Acceleration", native_value=-3.123456
             ),
             KEY_SIGNAL_STRENGTH: SensorValue(
                 device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
@@ -3182,6 +3540,90 @@ def test_bthome_conductivity(caplog):
         entity_values={
             KEY_CONDUCTIVITY: SensorValue(
                 device_key=KEY_CONDUCTIVITY, name="Conductivity", native_value=1000
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_shelly_blu_ht(caplog):
+    """Test BTHome parser shelly blu h&t."""
+    data_string = b"\x40\x57\xea"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="SBHT-003C", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="Shelly BLU H&T 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="Shelly BLU H&T 18B2",
+                manufacturer="Shelly",
+                model="BLU H&T",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_TEMPERATURE: SensorDescription(
+                device_key=KEY_TEMPERATURE,
+                device_class=SensorDeviceClass.TEMPERATURE,
+                native_unit_of_measurement=Units.TEMP_CELSIUS,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_TEMPERATURE: SensorValue(
+                device_key=KEY_TEMPERATURE, name="Temperature", native_value=-22
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_shelly_blu_ht_zb(caplog):
+    """Test BTHome parser shelly blu h&t."""
+    data_string = b"\x40\x57\xea"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="SBHT-203C", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="Shelly BLU H&T ZB 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="Shelly BLU H&T ZB 18B2",
+                manufacturer="Shelly",
+                model="BLU H&T ZB",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_TEMPERATURE: SensorDescription(
+                device_key=KEY_TEMPERATURE,
+                device_class=SensorDeviceClass.TEMPERATURE,
+                native_unit_of_measurement=Units.TEMP_CELSIUS,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_TEMPERATURE: SensorValue(
+                device_key=KEY_TEMPERATURE, name="Temperature", native_value=-22
             ),
             KEY_SIGNAL_STRENGTH: SensorValue(
                 device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
@@ -4210,3 +4652,401 @@ def test_bthome_revolutions_per_minute(caplog):
             ),
         },
     )
+
+
+def test_bthome_light_level(caplog):
+    """Test BTHome parser for Light Level (0x64) without encryption."""
+    data_string = b"\x40\x64\x02"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_LIGHT_LEVEL: SensorDescription(
+                device_key=KEY_LIGHT_LEVEL,
+                device_class=ExtendedSensorDeviceClass.LIGHT_LEVEL,
+                native_unit_of_measurement=None,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_LIGHT_LEVEL: SensorValue(
+                device_key=KEY_LIGHT_LEVEL,
+                name="Light Level",
+                native_value=2,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_settings_revision(caplog):
+    """Test BTHome parser for Settings Revision (0x65) without encryption."""
+    data_string = b"\x40\x65\x03"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SETTINGS_REVISION: SensorDescription(
+                device_key=KEY_SETTINGS_REVISION,
+                device_class=ExtendedSensorDeviceClass.SETTINGS_REVISION,
+                native_unit_of_measurement=None,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SETTINGS_REVISION: SensorValue(
+                device_key=KEY_SETTINGS_REVISION,
+                name="Settings Revision",
+                native_value=3,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_frequency(caplog):
+    """Test BTHome parser for Frequency (0x66) without encryption."""
+    data_string = b"\x40\x66\x8a\x13"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_FREQUENCY: SensorDescription(
+                device_key=KEY_FREQUENCY,
+                device_class=SensorDeviceClass.FREQUENCY,
+                native_unit_of_measurement=Units.FREQUENCY_HERTZ,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_FREQUENCY: SensorValue(
+                device_key=KEY_FREQUENCY,
+                name="Frequency",
+                native_value=50.02,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_progress(caplog):
+    """Test BTHome parser for Progress (0x67) without encryption."""
+    data_string = b"\x40\x67\x41"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_PROGRESS: SensorDescription(
+                device_key=KEY_PROGRESS,
+                device_class=ExtendedSensorDeviceClass.PROGRESS,
+                native_unit_of_measurement=Units.PERCENTAGE,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_PROGRESS: SensorValue(
+                device_key=KEY_PROGRESS,
+                name="Progress",
+                native_value=65,
+            ),
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+def test_bthome_event_command_step_up_5(caplog):
+    """Test BTHome parser for a command event (step_up with 1-byte arg)."""
+    data_string = b"\x40\x3b\x01\x03\x05"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_COMMAND: Event(
+                device_key=KEY_COMMAND,
+                name="Command",
+                event_type="step_up",
+                event_properties={"args": "05"},
+            ),
+        },
+    )
+
+
+def test_bthome_event_command_toggle_no_args(caplog):
+    """Test BTHome parser for a command event with zero-length args (toggle)."""
+    data_string = b"\x40\x3b\x00\x02"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_COMMAND: Event(
+                device_key=KEY_COMMAND,
+                name="Command",
+                event_type="toggle",
+                event_properties={"args": ""},
+            ),
+        },
+    )
+
+
+def test_bthome_event_command_unknown_opcode(caplog):
+    """Test BTHome parser for a command with unknown opcode (no event fired)."""
+    # opcode 0x7F is manufacturer-specific / unknown; no standard event should fire.
+    data_string = b"\x40\x3b\x00\x7f"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v2",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [b"\x53", b"\x3b", b"\x54"],
+    ids=["string", "command", "raw"],
+)
+def test_truncated_v2_object_length_byte(payload: bytes) -> None:
+    """Regression: V2 object truncated to type byte only must not crash."""
+    device = BTHomeBluetoothDeviceData()
+    device.set_title("test")
+    device.bthome_version = BTHomeVersion.V2
+    assert device._parse_payload(payload, 0.0) is False
+
+
+def test_bthome_device_type_id() -> None:
+    """Object 0xF0 stores a manufacturer device type id (uint16 LE)."""
+    # adv_info + F0 0100 (device_type_id = 1)
+    data_string = b"\x40\xf0\x01\x00"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    device.update(advertisement)
+
+    assert device.device_type_id == 1
+
+
+def test_bthome_firmware_version_4_bytes() -> None:
+    """Object 0xF1 carries a 4-component firmware version, byte-reversed."""
+    # adv_info + F1 00 01 02 04  → sw_version "4.2.1.0"
+    data_string = b"\x40\xf1\x00\x01\x02\x04"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    result = device.update(advertisement)
+
+    assert result.devices[None].sw_version == "4.2.1.0"
+
+
+def test_bthome_firmware_version_3_bytes() -> None:
+    """Object 0xF2 carries a 3-component firmware version, byte-reversed."""
+    # adv_info + F2 00 01 06  → sw_version "6.1.0"
+    data_string = b"\x40\xf2\x00\x01\x06"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    result = device.update(advertisement)
+
+    assert result.devices[None].sw_version == "6.1.0"
+
+
+def test_bthome_firmware_version_4_overrides_default_sw_version() -> None:
+    """F1 should override the default 'BTHome BLE v2' sw_version."""
+    # Temperature 0x02 + F1 firmware version
+    data_string = b"\x40\x02\xca\x09\xf1\x00\x01\x02\x04"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    result = device.update(advertisement)
+
+    assert result.devices[None].sw_version == "4.2.1.0"
+    assert result.entity_values[KEY_TEMPERATURE].native_value == 25.06
+
+
+def test_bthome_device_info_combined() -> None:
+    """F0 + F1 in the same advertisement must both be consumed without errors."""
+    # adv_info + F0 0100 + F1 00 01 02 04
+    data_string = b"\x40\xf0\x01\x00\xf1\x00\x01\x02\x04"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+    result = device.update(advertisement)
+
+    assert device.device_type_id == 1
+    assert result.devices[None].sw_version == "4.2.1.0"
+
+
+def test_bthome_firmware_version_3_overrides_default_sw_version_encrypted() -> None:
+    """F2 takes precedence over the 'BTHome BLE v2 (encrypted)' default too."""
+    device = BTHomeBluetoothDeviceData()
+    device.set_title("test")
+    device.encryption_scheme = EncryptionScheme.BTHOME_BINDKEY
+    device.bthome_version = BTHomeVersion.V2
+    # Seed the encrypted default that update() would have set.
+    device.set_device_sw_version("BTHome BLE v2 (encrypted)")
+    assert device._get_device_info(None).sw_version == "BTHome BLE v2 (encrypted)"
+
+    # F2 00 01 06 → 6.1.0 should overwrite the encrypted default in place.
+    assert device._parse_payload(b"\xf2\x00\x01\x06", 0.0) is True
+    assert device._get_device_info(None).sw_version == "6.1.0"

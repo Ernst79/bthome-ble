@@ -1,7 +1,7 @@
 """Tests for the parser of BLE advertisements in BTHome V1 format."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
@@ -20,7 +20,7 @@ from sensor_state_data import (
     Units,
 )
 
-from bthome_ble.parser import BTHomeBluetoothDeviceData, EncryptionScheme
+from bthome_ble.parser import BTHomeBluetoothDeviceData, BTHomeVersion, EncryptionScheme
 
 ADVERTISEMENT_TIME = 1709331995.5181565
 
@@ -154,6 +154,45 @@ def test_encryption_downgrade_fails():
     assert not device.bindkey_verified
 
 
+def test_downgrade_detected_flag_v1():
+    """Test that downgrade_detected flag is set correctly."""
+    bindkey = "231d39c1d7cc1ab1aee224cd096db932"
+
+    # Encrypted advertisement (use actual encrypted data from Home Assistant tests)
+    encrypted_data = b'\xfb\xa45\xe4\xd3\xc3\x12\xfb\x00\x11"3W\xd9\n\x99'
+    encrypted_adv = bytes_to_encrypted_service_info(
+        payload=encrypted_data,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+
+    # Unencrypted advertisement (same device)
+    unencrypted_data = b"\x02\x00\x0c\x04\x04\x13\x8a\x01"
+    unencrypted_adv = bytes_to_service_info(
+        payload=unencrypted_data,
+        local_name="TEST DEVICE",
+        address="54:48:E6:8F:80:A5",
+    )
+
+    device = BTHomeBluetoothDeviceData(bindkey=bytes.fromhex(bindkey))
+
+    # First: process encrypted data
+    assert device.supported(encrypted_adv)
+    device.update(encrypted_adv)
+    assert device.bindkey_verified
+    assert not device.downgrade_detected  # Should be False after successful decrypt
+
+    # Then: receive unencrypted data (downgrade attack)
+    # Note: supported() still returns True (it's valid BTHome format)
+    # but update() blocks the data and sets the flag
+    device.update(unencrypted_adv)
+    assert device.downgrade_detected  # Should be True - downgrade detected!
+
+    # Finally: encrypted data resumes
+    device.update(encrypted_adv)  # type: ignore[unreachable]  # update() changes flag
+    assert not device.downgrade_detected  # Should be cleared
+
+
 def test_bindkey_wrong():
     """Test BTHome parser with wrong encryption key."""
     bindkey = "814aac74c4f17b6c1581e1ab87816b99"
@@ -173,7 +212,7 @@ def test_bindkey_wrong():
             None: SensorDeviceInfo(
                 name="ATC 18B2",
                 manufacturer="Xiaomi",
-                model="BTHome sensor",
+                model="Temperature/Humidity sensor",
                 sw_version="BTHome BLE v1 (encrypted)",
                 hw_version=None,
             )
@@ -279,7 +318,7 @@ def test_bthome_temperature_humidity(caplog):
             None: SensorDeviceInfo(
                 name="ATC 18B2",
                 manufacturer="Xiaomi",
-                model="BTHome sensor",
+                model="Temperature/Humidity sensor",
                 sw_version="BTHome BLE v1",
                 hw_version=None,
             )
@@ -329,7 +368,7 @@ def test_bthome_temperature_humidity_battery(caplog):
             None: SensorDeviceInfo(
                 name="ATC 18B2",
                 manufacturer="Xiaomi",
-                model="BTHome sensor",
+                model="Temperature/Humidity sensor",
                 sw_version="BTHome BLE v1",
                 hw_version=None,
             )
@@ -1013,7 +1052,7 @@ def test_bthome_timestamp(caplog):
             KEY_TIMESTAMP: SensorValue(
                 device_key=KEY_TIMESTAMP,
                 name="Timestamp",
-                native_value=datetime(2023, 5, 14, 19, 41, 17, tzinfo=timezone.utc),
+                native_value=datetime(2023, 5, 14, 19, 41, 17, tzinfo=UTC),
             ),
             KEY_SIGNAL_STRENGTH: SensorValue(
                 device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
@@ -1078,7 +1117,7 @@ def test_bthome_moisture(caplog):
             None: SensorDeviceInfo(
                 name="b-parasite 18B2",
                 manufacturer="b-parasite",
-                model="BTHome sensor",
+                model="Plant sensor",
                 sw_version="BTHome BLE v1",
                 hw_version=None,
             )
@@ -1192,6 +1231,50 @@ def test_bthome_event_dimmer_rotate_left_3_steps(caplog):
     )
 
 
+def test_bthome_event_dimmer_rotate_right_high_steps(caplog):
+    """Steps is an unsigned byte; values >127 must not wrap to negative."""
+    # 0x3C dimmer object: event_type=0x02 (rotate_right), steps=0xC8 (=200)
+    data_string = b"\x03\x3c\x02\xc8"
+    advertisement = bytes_to_service_info(
+        data_string, local_name="TEST DEVICE", address="A4:C1:38:8D:18:B2"
+    )
+
+    device = BTHomeBluetoothDeviceData()
+
+    assert device.update(advertisement) == SensorUpdate(
+        title="TEST DEVICE 18B2",
+        devices={
+            None: SensorDeviceInfo(
+                name="TEST DEVICE 18B2",
+                manufacturer=None,
+                model="BTHome sensor",
+                sw_version="BTHome BLE v1",
+                hw_version=None,
+            )
+        },
+        entity_descriptions={
+            KEY_SIGNAL_STRENGTH: SensorDescription(
+                device_key=KEY_SIGNAL_STRENGTH,
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=Units.SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+            ),
+        },
+        entity_values={
+            KEY_SIGNAL_STRENGTH: SensorValue(
+                device_key=KEY_SIGNAL_STRENGTH, name="Signal Strength", native_value=-60
+            ),
+        },
+        events={
+            KEY_DIMMER: Event(
+                device_key=KEY_DIMMER,
+                name="Dimmer",
+                event_type="rotate_right",
+                event_properties={"steps": 200},
+            ),
+        },
+    )
+
+
 def test_bthome_multiple_uuids(caplog):
     """Test BTHome parser for a device that broadcasts multiple uuids."""
     advertisement = BluetoothServiceInfoBleak(
@@ -1225,7 +1308,7 @@ def test_bthome_multiple_uuids(caplog):
             None: SensorDeviceInfo(
                 name="ATC 18B2",
                 manufacturer="Xiaomi",
-                model="BTHome sensor",
+                model="Temperature/Humidity sensor",
                 sw_version="BTHome BLE v1",
                 hw_version=None,
             )
@@ -1272,3 +1355,12 @@ def test_bthome_multiple_uuids(caplog):
             )
         },
     )
+
+
+def test_truncated_v1_payload_missing_meas_type() -> None:
+    """Regression: V1 payload truncated to control byte only must not crash."""
+    device = BTHomeBluetoothDeviceData()
+    device.set_title("test")
+    device.bthome_version = BTHomeVersion.V1
+    # Single control byte, no measurement type byte follows.
+    assert device._parse_payload(b"\x02", 0.0) is False

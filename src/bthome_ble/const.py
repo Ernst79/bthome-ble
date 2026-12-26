@@ -5,6 +5,7 @@ import dataclasses
 from sensor_state_data import (
     BaseDeviceClass,
     BinarySensorDeviceClass,
+    SensorDeviceClass,
     SensorLibrary,
     Units,
     description,
@@ -19,6 +20,7 @@ class MeasTypes:
         EventDeviceKeys
         | description.BaseBinarySensorDescription
         | description.BaseSensorDescription
+        | None
     )
     data_length: int = 1
     data_format: str = "unsigned_integer"
@@ -43,11 +45,20 @@ class ExtendedSensorDeviceClass(BaseDeviceClass):
     # Direction
     DIRECTION = "direction"
 
+    # Light level
+    LIGHT_LEVEL = "light_level"
+
     # Precipitation
     PRECIPITATION = "precipitation"
 
     # Rotational speed
     ROTATIONAL_SPEED = "rotational_speed"
+
+    # Settings revision
+    SETTINGS_REVISION = "settings_revision"
+
+    # Progress
+    PROGRESS = "progress"
 
 
 class ExtendedSensorLibrary(SensorLibrary):
@@ -83,9 +94,29 @@ class ExtendedSensorLibrary(SensorLibrary):
         native_unit_of_measurement=None,
     )
 
+    LIGHT_LEVEL__NONE = description.BaseSensorDescription(
+        device_class=ExtendedSensorDeviceClass.LIGHT_LEVEL,
+        native_unit_of_measurement=None,
+    )
+
     ROTATIONAL_SPEED__REVOLUTIONS_PER_MINUTE = description.BaseSensorDescription(
         device_class=ExtendedSensorDeviceClass.ROTATIONAL_SPEED,
         native_unit_of_measurement=Units.REVOLUTIONS_PER_MINUTE,
+    )
+
+    SETTINGS_REVISION__NONE = description.BaseSensorDescription(
+        device_class=ExtendedSensorDeviceClass.SETTINGS_REVISION,
+        native_unit_of_measurement=None,
+    )
+
+    FREQUENCY__FREQUENCY_HERTZ = description.BaseSensorDescription(
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=Units.FREQUENCY_HERTZ,
+    )
+
+    PROGRESS__PERCENTAGE = description.BaseSensorDescription(
+        device_class=ExtendedSensorDeviceClass.PROGRESS,
+        native_unit_of_measurement=Units.PERCENTAGE,
     )
 
 
@@ -314,6 +345,10 @@ MEAS_TYPES: dict[int, MeasTypes] = {
     0x2E: MeasTypes(meas_format=SensorLibrary.HUMIDITY__PERCENTAGE),
     0x2F: MeasTypes(meas_format=SensorLibrary.MOISTURE__PERCENTAGE),
     0x3A: MeasTypes(meas_format=EventDeviceKeys.BUTTON),
+    0x3B: MeasTypes(
+        meas_format=EventDeviceKeys.COMMAND,
+        data_format="command",
+    ),
     0x3C: MeasTypes(
         meas_format=EventDeviceKeys.DIMMER,
         data_length=2,
@@ -496,5 +531,42 @@ MEAS_TYPES: dict[int, MeasTypes] = {
     0x61: MeasTypes(
         meas_format=ExtendedSensorLibrary.ROTATIONAL_SPEED__REVOLUTIONS_PER_MINUTE,
         data_length=2,
+    ),
+    0x62: MeasTypes(
+        meas_format=SensorLibrary.SPEED__SPEED_METERS_PER_SECOND,
+        data_length=4,
+        factor=0.000001,
+        data_format="signed_integer",
+    ),
+    0x63: MeasTypes(
+        meas_format=SensorLibrary.ACCELERATION__ACCELERATION_METERS_PER_SQUARE_SECOND,
+        data_length=4,
+        factor=0.000001,
+        data_format="signed_integer",
+    ),
+    0x64: MeasTypes(meas_format=ExtendedSensorLibrary.LIGHT_LEVEL__NONE),
+    0x65: MeasTypes(meas_format=ExtendedSensorLibrary.SETTINGS_REVISION__NONE),
+    0x66: MeasTypes(
+        meas_format=ExtendedSensorLibrary.FREQUENCY__FREQUENCY_HERTZ,
+        data_length=2,
+        factor=0.01,
+    ),
+    0x67: MeasTypes(meas_format=ExtendedSensorLibrary.PROGRESS__PERCENTAGE),
+    # Device information objects (BTHome misc range). These do not produce
+    # sensor entities; the parser consumes them to set device-level metadata.
+    0xF0: MeasTypes(
+        meas_format=None,
+        data_length=2,
+        data_format="device_type_id",
+    ),
+    0xF1: MeasTypes(
+        meas_format=None,
+        data_length=4,
+        data_format="firmware_version_4",
+    ),
+    0xF2: MeasTypes(
+        meas_format=None,
+        data_length=3,
+        data_format="firmware_version_3",
     ),
 }

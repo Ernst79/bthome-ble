@@ -17,6 +17,9 @@ class EventDeviceKeys(StrEnum):
     # Button
     BUTTON = "button"
 
+    # Command
+    COMMAND = "command"
+
 
 BUTTON_EVENTS: dict[int, str | None] = {
     0x00: None,
@@ -27,10 +30,19 @@ BUTTON_EVENTS: dict[int, str | None] = {
     0x05: "long_double_press",
     0x06: "long_triple_press",
     0x80: "hold_press",
+    0x81: "hold_release",
 }
 
 DIMMER_EVENTS: dict[int, str | None] = {
     0x00: None,
     0x01: "rotate_left",
     0x02: "rotate_right",
+}
+
+COMMAND_EVENTS: dict[int, str | None] = {
+    0x00: "off",
+    0x01: "on",
+    0x02: "toggle",
+    0x03: "step_up",
+    0x04: "step_down",
 }

@@ -1,5 +1,698 @@
 # Changelog
 
+## v3.27.1 (2026-12-08)
+
+### Bug fixes
+
+
+- Relax the cryptography floor back to 47.0.0 ([`b0be067`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b0be06745c65c149dde08f178cb22541c341889f))
+
+
+### Chores
+
+
+- Bump habluetooth from 7.2.0 to 7.2.2 ([`d26e6a8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d26e6a81de7a87506212d73439e1971dadd2e8e5))
+
+
+- Bump cryptography from 50.0.2 to 51.0.1 ([`58801e5`](https://github.com/Bluetooth-Devices/bthome-ble/commit/58801e514da14460b5946ce049361fb444abb77a))
+
+
+- Bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the github-actions group ([`8f83f37`](https://github.com/Bluetooth-Devices/bthome-ble/commit/8f83f37eaf8ee3f3f61afee258d55c39624539bc))
+
+
+- Bump astral-sh/setup-uv ([`8f83f37`](https://github.com/Bluetooth-Devices/bthome-ble/commit/8f83f37eaf8ee3f3f61afee258d55c39624539bc))
+
+
+- Pre-commit autoupdate ([`a593d29`](https://github.com/Bluetooth-Devices/bthome-ble/commit/a593d295afba7bb6ef557584ee81653d64c956a4))
+
+
+- Bump habluetooth from 7.1.3 to 7.2.0 ([`4e19044`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4e1904423195ab113de4c1a66410351508c634da))
+
+
+- Remove unused label sync workflow ([`14bdb2e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/14bdb2e164a6ea1a85e84ca3e7a07ef2a0de1ed0))
+
+
+## v3.27.0 (2026-11-26)
+
+### Features
+
+
+- Add python 3.15 support ([`d51734a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d51734ada5db95693b403e72db7d54c7d4d5ce9e))
+
+
+- Add python 3.15 support ([`d51734a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d51734ada5db95693b403e72db7d54c7d4d5ce9e))
+
+
+- Add progress (0x67) ([`f9f71ea`](https://github.com/Bluetooth-Devices/bthome-ble/commit/f9f71eac36f39e7bb0a63345c13077399c25311b))
+
+
+### Continuous integration
+
+
+- Make python 3.15 a required test job ([`d51734a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d51734ada5db95693b403e72db7d54c7d4d5ce9e))
+
+
+## v3.26.0 (2026-11-24)
+
+### Features
+
+
+- Add frequency sensor (0x66) ([`5b16292`](https://github.com/Bluetooth-Devices/bthome-ble/commit/5b16292b3fac82ef542f0c53e51f801a290657a7))
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`e935cdd`](https://github.com/Bluetooth-Devices/bthome-ble/commit/e935cdd349f1e920d3f4ba872fe80d0454f26049))
+
+
+- Bump habluetooth from 7.1.2 to 7.1.3 ([`b63af07`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b63af0722b87e828ee0e574ff2cd6dee73212242))
+
+
+- Pre-commit autoupdate ([`d43828f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d43828fa056ade9a9ab8fa2872aaf5b8b15224f9))
+
+
+- Bump myst-parser from 5.1.0 to 5.2.0 ([`dd29239`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dd29239282f3a8f03a7b6afe537b517cd23acb4a))
+
+
+- Pre-commit autoupdate ([`4fc2e94`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4fc2e946727b64a7bf367fb565c084a2de1355a3))
+
+
+- Pre-commit autoupdate ([`2a4d786`](https://github.com/Bluetooth-Devices/bthome-ble/commit/2a4d7869212206ed4ac6bfa3e6b77b2168382f6c))
+
+
+- Bump bluetooth-sensor-state-data from 1.9.0 to 1.9.2 ([`0bd5da3`](https://github.com/Bluetooth-Devices/bthome-ble/commit/0bd5da3f631f64d0e6a17c5c1973c5367f53ac7c))
+
+
+- Bump pytest from 9.1.1 to 9.2.0 ([`cfc5372`](https://github.com/Bluetooth-Devices/bthome-ble/commit/cfc53722c70de0ec39156a013c083b30b2911d40))
+
+
+- Bump astral-sh/setup-uv from 10.2.0 to 10.3.3 in the github-actions group ([`df5840b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/df5840b9b114ad8da13d1fa4484fa36175b04e44))
+
+
+- Bump astral-sh/setup-uv ([`df5840b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/df5840b9b114ad8da13d1fa4484fa36175b04e44))
+
+
+## v3.25.0 (2026-10-27)
+
+### Features
+
+
+- Add hold_release button event (0x81) ([`7b82a95`](https://github.com/Bluetooth-Devices/bthome-ble/commit/7b82a9592802b73a41f30217b689504d46cd00f7))
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`4e50607`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4e50607cf11d9807737886f149834cb58e816d58))
+
+
+- Bump certifi from 2025.1.31 to 2026.10.19 ([`18e1c66`](https://github.com/Bluetooth-Devices/bthome-ble/commit/18e1c664c8595ac5f7e2daa63e9a90516ccd3800))
+
+
+- Pre-commit autoupdate ([`12358ba`](https://github.com/Bluetooth-Devices/bthome-ble/commit/12358ba49054ddfdb06a04a216a71096ee9ef895))
+
+
+- Pre-commit autoupdate ([`bdb810a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/bdb810ac79e07cc210add992b20f473fa8f846b9))
+
+
+- Bump urllib3 from 2.7.0 to 2.8.0 ([`dff7498`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dff74983d541ad625597eb11a9d3ce0f11984143))
+
+
+- Bump cryptography from 50.0.1 to 50.0.2 ([`6723f7f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6723f7f6e6eb916435f1415ea96b0cac8f21796f))
+
+
+- Bump the github-actions group with 3 updates ([`52a64d9`](https://github.com/Bluetooth-Devices/bthome-ble/commit/52a64d969c3a487d5c72510a65eb078ff2eedb49))
+
+
+- Bump habluetooth from 6.26.11 to 7.1.2 ([`9449bac`](https://github.com/Bluetooth-Devices/bthome-ble/commit/9449bac22487f4ce15b452c0fdab4638ffb66a8b))
+
+
+- Bump the github-actions group with 3 updates ([`6337ef1`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6337ef1aa9a9c9a0afdda25bce0ccf8dba94b6b1))
+
+
+- Pre-commit autoupdate ([`e54224f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/e54224fa6f73187e0bc06ba34916a23748663cb9))
+
+
+- Bump cryptography from 50.0.0 to 50.0.1 ([`57ad42d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/57ad42dcb8c43d9717cb09931669f5f505f74b93))
+
+
+- Bump habluetooth from 6.26.5 to 6.26.11 ([`e0fcafd`](https://github.com/Bluetooth-Devices/bthome-ble/commit/e0fcafd915457d8b05ee60a50cc0f12e87ba5a9b))
+
+
+- Bump bluetooth-data-tools from 1.29.21 to 1.29.24 ([`dc0f361`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dc0f36177f55f45414f0126e50299994a4bdec79))
+
+
+- Pre-commit autoupdate ([`08ac044`](https://github.com/Bluetooth-Devices/bthome-ble/commit/08ac044f160abc5cb8e57337d6b6a10576d6dfe4))
+
+
+- Bump cryptography from 49.0.0 to 50.0.0 ([`59dbe5a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/59dbe5a80323ec8c2ee2611db14774bf760a7322))
+
+
+- Bump the github-actions group with 4 updates ([`db7bf31`](https://github.com/Bluetooth-Devices/bthome-ble/commit/db7bf31c58db2e3355d79082721aae4bda5c61d1))
+
+
+- Bump bluetooth-data-tools from 1.29.18 to 1.29.21 ([`8cb38f9`](https://github.com/Bluetooth-Devices/bthome-ble/commit/8cb38f9464bbe0131347cefa3fc9874c5d78ec7e))
+
+
+### Unknown
+
+
+
+## v3.24.0 (2026-07-21)
+
+### Features
+
+
+- Parse device info objects 0xf0/0xf1/0xf2 (issue #180) ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+- Parse device info objects 0xf0/0xf1/0xf2 (issue #180) ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+### Bug fixes
+
+
+- Resolve mypy errors for device info objects ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+- Resolve ci failures on #361 (attempt 1) ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+- Resolve ci failures on #361 (attempt 1) ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+### Testing
+
+
+- Assert f2 sw_version override on same instance ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+- Close coverage gap on device info type narrowing ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+- Add return type annotations to device info tests ([`6b4aa2c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6b4aa2c499fdae31e64fde632011223cd972e735))
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`970c6e1`](https://github.com/Bluetooth-Devices/bthome-ble/commit/970c6e14b6967767ad8fb9414ed5e3d342385697))
+
+
+- Bump habluetooth from 6.26.0 to 6.26.5 ([`4024178`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4024178ed75f7e31a55f99a7329c4e2c2fc9d70d))
+
+
+## v3.23.5 (2026-07-14)
+
+### Chores
+
+
+- Update issue-manager workflow to use fixed upstream action ([`dfe0f48`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dfe0f4824a2531d5722a6a78b2693d4560d87b81))
+
+
+- Pre-commit autoupdate ([`0d7fc29`](https://github.com/Bluetooth-Devices/bthome-ble/commit/0d7fc29454a9ef2889123cf19855c511044f2325))
+
+
+- Bump the github-actions group with 5 updates ([`45ab9e6`](https://github.com/Bluetooth-Devices/bthome-ble/commit/45ab9e62f1d010b94a21f26804555894bd66f2e7))
+
+
+- Pre-commit autoupdate ([`863fb83`](https://github.com/Bluetooth-Devices/bthome-ble/commit/863fb83d1b376b6e6fc7ed042929251d7ddb5a57))
+
+
+- Bump habluetooth from 6.9.0 to 6.26.0 ([`51c0282`](https://github.com/Bluetooth-Devices/bthome-ble/commit/51c028206db7ed0b68eef80344feab783810a292))
+
+
+- Bump habluetooth from 5.8.0 to 6.9.0 ([`b706451`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b7064518eaf1a04b521fe7086d7849b3141ff6fd))
+
+
+- Bump bluetooth-data-tools from 1.29.1 to 1.29.18 ([`a6d7d6b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/a6d7d6b315726b33c3f18be07ab06ebd5fdc5d84))
+
+
+- Pre-commit autoupdate ([`5f11d16`](https://github.com/Bluetooth-Devices/bthome-ble/commit/5f11d16073cfdfd22b4e47536a69ca7a542875fd))
+
+
+- Bump pytest from 9.1.0 to 9.1.1 ([`99744dc`](https://github.com/Bluetooth-Devices/bthome-ble/commit/99744dcbf0ad96e10b023bf852a12a368467a5c1))
+
+
+- Bump cryptography from 46.0.7 to 49.0.0 ([`0d66b22`](https://github.com/Bluetooth-Devices/bthome-ble/commit/0d66b2238e8efb26ddce94070839ae6a5c9c8ea2))
+
+
+- Pre-commit autoupdate ([`d54e3ec`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d54e3ec78699f35285a3037443633eb72736e624))
+
+
+- Bump bluetooth-data-tools from 1.28.4 to 1.29.1 ([`07207d9`](https://github.com/Bluetooth-Devices/bthome-ble/commit/07207d924d63634ccbeb6ab026c6ce50ff0f1e38))
+
+
+- Bump pytest from 9.0.3 to 9.1.0 ([`d9420dd`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d9420ddbcec7d691c153adbd46b2b5ca8493582f))
+
+
+### Bug fixes
+
+
+- Update issue-manager action ([`dfe0f48`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dfe0f4824a2531d5722a6a78b2693d4560d87b81))
+
+
+### Documentation
+
+
+- Fix broken ci shields badge in readme ([`46b1d4e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/46b1d4e4520ceb534f5ec991a1d2e05c4292e22d))
+
+
+## v3.23.4 (2026-06-11)
+
+### Bug fixes
+
+
+- Re-release due to sigstore flake ([`56c6c5d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/56c6c5dd9d3bcb0a349c4f634f8c77d27b4cd612))
+
+
+## v3.23.3 (2026-06-11)
+
+### Bug fixes
+
+
+- Revert encryption counter check ([`de550a8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/de550a8240ba4a4b9d4905ff529780bd3da2ab5b))
+
+
+### Chores
+
+
+- Bump actions/cache from 4 to 5 in the github-actions group ([`617461a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/617461a5bd66be05383e164d97b36789844b1842))
+
+
+- Pre-commit autoupdate ([`55e6f11`](https://github.com/Bluetooth-Devices/bthome-ble/commit/55e6f112c07e4a47005cbbe64d76e3fdd1321577))
+
+
+- Bump myst-parser from 5.0.0 to 5.1.0 ([`3dd11dc`](https://github.com/Bluetooth-Devices/bthome-ble/commit/3dd11dc1cde43ee868af790be25c41e21787a003))
+
+
+- Bump pytest-cov from 7.0.0 to 7.1.0 ([`32d9674`](https://github.com/Bluetooth-Devices/bthome-ble/commit/32d9674d4307186a9007ceb6092826220d8d05b6))
+
+
+- Pre-commit autoupdate ([`3af2842`](https://github.com/Bluetooth-Devices/bthome-ble/commit/3af28427457b2e4e8732a9986b75e4b49fdec7b0))
+
+
+## v3.23.2 (2026-05-20)
+
+### Bug fixes
+
+
+- Guard parser against truncated bthome payloads (#359) ([`d6d6b59`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d6d6b59e263e814d97af4dfe0cfc1f47f0940add))
+
+
+## v3.23.1 (2026-05-20)
+
+### Bug fixes
+
+
+- Parse dimmer steps as unsigned (issue #348) ([`aed7283`](https://github.com/Bluetooth-Devices/bthome-ble/commit/aed7283e7fee58ee405dbcaaf9c56c14a30f11ed))
+
+
+### Continuous integration
+
+
+- Enable ruff plc0415 to force imports at top level ([`b5fb254`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b5fb254fba2dab3e8e41a3e324e9808364fdb2e7))
+
+
+## v3.23.0 (2026-05-20)
+
+### Features
+
+
+- Add reset_encryption_counter() public method ([`794416f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/794416f785ff110815905bcaa668f5585cd3cdf3))
+
+
+### Continuous integration
+
+
+- Key venv cache on resolved python patch version ([`76ea6ec`](https://github.com/Bluetooth-Devices/bthome-ble/commit/76ea6ec0d870a1a383f23bd828b180fae9c1cd16))
+
+
+## v3.22.3 (2026-05-20)
+
+### Bug fixes
+
+
+- Enable ruff pt006/pt007 parametrize tuple rules ([`31fac5c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/31fac5c9ce613904623138c7fbd4738a608302dd))
+
+
+### Continuous integration
+
+
+- Use uv to install managed python and poetry ([`123e71a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/123e71a8c971db9c552429f693668609be079c25))
+
+
+### Chores
+
+
+- Migrate to ruff, drop black/isort/flake8/pyupgrade ([`4476709`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4476709248881455f692d5e8ce0594fcea00c76b))
+
+
+## v3.22.2 (2026-05-19)
+
+### Bug fixes
+
+
+- Add python 3.14 to ci test matrix ([`778f817`](https://github.com/Bluetooth-Devices/bthome-ble/commit/778f81773db62614e6c6668239c9017468373439))
+
+
+### Chores
+
+
+- Bump requests from 2.32.4 to 2.33.0 ([`27fa0d3`](https://github.com/Bluetooth-Devices/bthome-ble/commit/27fa0d347d280405d43250e1ce16bfaa89322cde))
+
+
+- Bump pygments from 2.19.1 to 2.20.0 ([`c763ec2`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c763ec2469f99c5fc36b68aaaf09b4806af367d8))
+
+
+- Bump urllib3 from 2.6.3 to 2.7.0 ([`5e4b593`](https://github.com/Bluetooth-Devices/bthome-ble/commit/5e4b59322c2751fecaff26f041143c9a12ed47dd))
+
+
+- Bump cryptography from 46.0.5 to 46.0.7 ([`1063797`](https://github.com/Bluetooth-Devices/bthome-ble/commit/1063797148bb774a2b0235839942cd29cf6fdf3b))
+
+
+- Bump pytest from 9.0.2 to 9.0.3 ([`31b1ff8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/31b1ff80e46900bd21efc81a32bb8c248c48126c))
+
+
+- Bump idna from 3.10 to 3.15 ([`726bc4f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/726bc4f65ba8571990a8b8c9e3e8c788d0ca7222))
+
+
+- Pre-commit autoupdate ([`2986e37`](https://github.com/Bluetooth-Devices/bthome-ble/commit/2986e37493773cd1a565a9b0c45debb0960a6f14))
+
+
+- Pre-commit autoupdate ([`fa07953`](https://github.com/Bluetooth-Devices/bthome-ble/commit/fa079537500ebf45c63b444dde098b933a021c7e))
+
+
+## v3.22.1 (2026-04-30)
+
+### Bug fixes
+
+
+- Move command object from 0xe0 to 0x3b ([`a238d1f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/a238d1f8604e181591a186463a5c4f2afe07094d))
+
+
+## v3.22.0 (2026-04-30)
+
+### Features
+
+
+- Add command object ([`06a9da8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/06a9da893a842da8be5f1f709956bd299f98396b))
+
+
+- Add command object (0xe0) ([`06a9da8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/06a9da893a842da8be5f1f709956bd299f98396b))
+
+
+### Chores
+
+
+- Auto fixes ([`06a9da8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/06a9da893a842da8be5f1f709956bd299f98396b))
+
+
+## v3.21.0 (2026-04-29)
+
+### Features
+
+
+- Add settings revision (0x65) ([`32e211a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/32e211ab6f2ec2a0c188f39ab5cbd06ea2eac31e))
+
+
+### Chores
+
+
+- Bump codecov/codecov-action from 5 to 6 in the github-actions group ([`92f22e5`](https://github.com/Bluetooth-Devices/bthome-ble/commit/92f22e5d825fe1777967586a17938d2e9cba1f98))
+
+
+- Bump codecov/codecov-action in the github-actions group ([`92f22e5`](https://github.com/Bluetooth-Devices/bthome-ble/commit/92f22e5d825fe1777967586a17938d2e9cba1f98))
+
+
+- Pre-commit autoupdate ([`6e4b9b4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/6e4b9b4efa9599a51945efc9b808e4f256eddf08))
+
+
+## v3.20.0 (2026-02-27)
+
+### Features
+
+
+- Add light level sensor (0x64) ([`3e5bbd5`](https://github.com/Bluetooth-Devices/bthome-ble/commit/3e5bbd5ef34b47d5ecc0f5fbcb24e65b74610afe))
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`b37fc81`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b37fc81873ee95b9367c511ae6e651818c956544))
+
+
+- Bump sphinx from 8.2.3 to 9.0.4 ([`d23ad25`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d23ad255fa2b9ca5c6dfdd281cf841168a6c214d))
+
+
+- Bump cryptography from 46.0.4 to 46.0.5 ([`c170287`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c1702871f74faf54951b98e6286a6477c09e81d1))
+
+
+- Bump cryptography from 46.0.3 to 46.0.4 ([`4e41aa4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/4e41aa47c5c1bd147aa87406fa39212df003f8ef))
+
+
+- Bump sphinx-rtd-theme from 3.0.2 to 3.1.0 ([`07273bb`](https://github.com/Bluetooth-Devices/bthome-ble/commit/07273bb85e0c9653c190e0b8ea228b599e618c83))
+
+
+- Pre-commit autoupdate ([`a575282`](https://github.com/Bluetooth-Devices/bthome-ble/commit/a57528229602f16d7508e2c10e7154ed3488f355))
+
+
+- Bump myst-parser from 4.0.1 to 5.0.0 ([`04879ca`](https://github.com/Bluetooth-Devices/bthome-ble/commit/04879ca6deaf47cd6e9ab29da5f9fdbe75e3ead2))
+
+
+- Bump urllib3 from 2.6.0 to 2.6.3 ([`ee2d569`](https://github.com/Bluetooth-Devices/bthome-ble/commit/ee2d56947780586bd6b8aceb87e8e0560fef7836))
+
+
+- Pre-commit autoupdate ([`113cf93`](https://github.com/Bluetooth-Devices/bthome-ble/commit/113cf935a29da6b49b105f272b40ec4afea9242b))
+
+
+- Bump the github-actions group with 2 updates ([`db6fd25`](https://github.com/Bluetooth-Devices/bthome-ble/commit/db6fd254522f9a73210816eef761c0d85ce1f887))
+
+
+- Pre-commit autoupdate ([`54c9eda`](https://github.com/Bluetooth-Devices/bthome-ble/commit/54c9edacd1ec8c6b0a28e9a93a501eebe3478e0e))
+
+
+### Documentation
+
+
+- Make encryption example in line with docs ([`3861808`](https://github.com/Bluetooth-Devices/bthome-ble/commit/3861808f99359abf6b8289f5f3a5559490e8c102))
+
+
+### Refactoring
+
+
+- Move low level layer into bthomedata ([`1c8d3a1`](https://github.com/Bluetooth-Devices/bthome-ble/commit/1c8d3a1dad104cf454a49ae7d1cd27cf0773e1d0))
+
+
+- Separate data extraction from data processing ([`f5341c8`](https://github.com/Bluetooth-Devices/bthome-ble/commit/f5341c8480a840dc34f49718d2f15da4db33a455))
+
+
+- Do same as previous test earlier ([`dc64fe1`](https://github.com/Bluetooth-Devices/bthome-ble/commit/dc64fe18923c18d8fbd25a98c6fee01105bd6d63))
+
+
+- Remove needless check ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+- Remove needless check ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+- Use debug level on same encryption counter ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+- Fix description ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+- Bring back removed check modfied and to it earlier and ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+- Fix spelling ([`b9b43f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b9b43f4fa2ea08292247a6ea9832536e57e3f0a6))
+
+
+## v3.19.1 (2025-12-28)
+
+### Refactoring
+
+
+- Split decrypt_bthome into smaller chunks to make it more readable ([`107808e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/107808eb2537e069ce8e7f0bf1c567d7ee066b1d))
+
+
+- Split decrypt_bthome into smaller chunks to make it more readable ([`107808e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/107808eb2537e069ce8e7f0bf1c567d7ee066b1d))
+
+
+- Access to service_data ([`eca363b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/eca363b41945fffdee91bb4d03d2b29ac5b977f3))
+
+
+- Make software version more robust ([`258907b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/258907bd8afbf975a8b23e35caac1de74577ed8f))
+
+
+- Make software version more robust ([`258907b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/258907bd8afbf975a8b23e35caac1de74577ed8f))
+
+
+- Remove comment ([`258907b`](https://github.com/Bluetooth-Devices/bthome-ble/commit/258907bd8afbf975a8b23e35caac1de74577ed8f))
+
+
+- Unify v1 and v2 ([`ae52e4a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/ae52e4aca8dc4ee4af4578642e089ae319ad4508))
+
+
+### Bug fixes
+
+
+- Spelling error ([`107808e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/107808eb2537e069ce8e7f0bf1c567d7ee066b1d))
+
+
+- Spelling error ([`107808e`](https://github.com/Bluetooth-Devices/bthome-ble/commit/107808eb2537e069ce8e7f0bf1c567d7ee066b1d))
+
+
+## v3.19.0 (2025-12-27)
+
+### Features
+
+
+- Add shelly blu h&t zb and blu button1 zb ([`00d62ef`](https://github.com/Bluetooth-Devices/bthome-ble/commit/00d62ef19589018cdf60d6538aeaa692b758a229))
+
+
+### Refactoring
+
+
+- Unifiy sleepy devices and software version ([`1a76059`](https://github.com/Bluetooth-Devices/bthome-ble/commit/1a76059765fc489a6cecebd126a675f59b20f09d))
+
+
+- Unify decryption of palyload ([`c2cd036`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c2cd0369be39756976be8d4e079e375f2c0aa51f))
+
+
+- Unify payload decryption ([`c2cd036`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c2cd0369be39756976be8d4e079e375f2c0aa51f))
+
+
+- Unify setting manufacturer, title, name and device type ([`a1b8d8d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/a1b8d8def9d15df57cddaf9e658710bebb7c178f))
+
+
+## v3.18.0 (2025-12-26)
+
+### Refactoring
+
+
+- Unify getting name and shape manufacture setting ([`edd71d2`](https://github.com/Bluetooth-Devices/bthome-ble/commit/edd71d20cd8c217a294554335153b3793ddb3dd5))
+
+
+- Unify getting name and shape manufacture setting ([`edd71d2`](https://github.com/Bluetooth-Devices/bthome-ble/commit/edd71d20cd8c217a294554335153b3793ddb3dd5))
+
+
+- Unify setting software version ([`cbf891a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/cbf891ac372dabe3405c7dd9ecdc9f55d45dbaae))
+
+
+- Unify encryption and downgrade detection for v1 and v2 parser ([`f8bacb6`](https://github.com/Bluetooth-Devices/bthome-ble/commit/f8bacb6b161aa6ab8c5b95c0032c250af0446e40))
+
+
+- Introduce enum for uuids to split _start_update and improve readabilty ([`d3d0fcf`](https://github.com/Bluetooth-Devices/bthome-ble/commit/d3d0fcf410b1a3ed9998ce6eec2dd0b180905718))
+
+
+### Features
+
+
+- Improve device type for v1 parser ([`edd71d2`](https://github.com/Bluetooth-Devices/bthome-ble/commit/edd71d20cd8c217a294554335153b3793ddb3dd5))
+
+
+## v3.17.0 (2025-12-24)
+
+### Features
+
+
+- Add downgrade_detected flag for encryption downgrade detection ([`9f79b9d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/9f79b9d14e3e0cfae2ca0cd44e79c4124263efb4))
+
+
+- Add downgrade_detected flag for encryption downgrade ([`9f79b9d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/9f79b9d14e3e0cfae2ca0cd44e79c4124263efb4))
+
+
+### Chores
+
+
+- Auto fixes ([`9f79b9d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/9f79b9d14e3e0cfae2ca0cd44e79c4124263efb4))
+
+
+### Bug fixes
+
+
+- Shorten long comment lines to pass line length check ([`9f79b9d`](https://github.com/Bluetooth-Devices/bthome-ble/commit/9f79b9d14e3e0cfae2ca0cd44e79c4124263efb4))
+
+
+## v3.16.0 (2025-12-17)
+
+### Features
+
+
+- Add signed speed, acceleration oids ([`c3da4f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c3da4f40205dc2174757593c7605a9d256252bc5))
+
+
+- Add signed speed, acceleration ([`c3da4f4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/c3da4f40205dc2174757593c7605a9d256252bc5))
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`5c9d06c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/5c9d06c97b3778486ec617fa9cb8f0307b0a65ea))
+
+
+## v3.15.1 (2025-12-14)
+
+### Bug fixes
+
+
+- Release ([`820ea1a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/820ea1a2a71e3b9427db48c5330b067a53641e52))
+
+
+- Prevent encryption downgrade attack ([`85fa959`](https://github.com/Bluetooth-Devices/bthome-ble/commit/85fa9591001a284e43fa19998f53853c3d33a0ee))
+
+
+### Unknown
+
+
+
+### Chores
+
+
+- Pre-commit autoupdate ([`3c69f66`](https://github.com/Bluetooth-Devices/bthome-ble/commit/3c69f660f16896bebcec6395ca6a88363939f2ca))
+
+
+- Bump pytest from 9.0.1 to 9.0.2 ([`ecf4480`](https://github.com/Bluetooth-Devices/bthome-ble/commit/ecf44806723970296b8bcb3af2d5f341a71b7dec))
+
+
+- Bump habluetooth from 5.7.0 to 5.8.0 ([`947b786`](https://github.com/Bluetooth-Devices/bthome-ble/commit/947b786708cc9c84223ed77697802dc292bfdfbc))
+
+
+- Bump the github-actions group with 3 updates ([`92eedac`](https://github.com/Bluetooth-Devices/bthome-ble/commit/92eedacdc03e3de81fb22e466aa2f84edb41c752))
+
+
+- Pre-commit autoupdate ([`7e9826f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/7e9826fa239110a16be3e9332bcd587f05d0db53))
+
+
+- Bump urllib3 from 2.5.0 to 2.6.0 ([`985081a`](https://github.com/Bluetooth-Devices/bthome-ble/commit/985081a3166c86824c9d5bf77eb02175b63797a7))
+
+
+- Pre-commit autoupdate ([`b4ffb8f`](https://github.com/Bluetooth-Devices/bthome-ble/commit/b4ffb8f037015488b0b72cbaf8a3ba7440ea1e8f))
+
+
+- Pre-commit autoupdate ([`302299c`](https://github.com/Bluetooth-Devices/bthome-ble/commit/302299cd121499540ae427ad79ba4a4851c379e7))
+
+
+- Bump pytest from 9.0.0 to 9.0.1 ([`7dcdb04`](https://github.com/Bluetooth-Devices/bthome-ble/commit/7dcdb04be553e3433f015e8426c5ad0bc87a9bfe))
+
+
+- Bump cryptography from 46.0.2 to 46.0.3 ([`f4efbcd`](https://github.com/Bluetooth-Devices/bthome-ble/commit/f4efbcd736bba510fb8ee59ae9f46fb6676ec400))
+
+
+- Bump sensor-state-data from 2.19.0 to 2.20.0 ([`2edfcb4`](https://github.com/Bluetooth-Devices/bthome-ble/commit/2edfcb4188d61e5bda8a4cc33b6b0bd36d77c3bd))
+
+
+- Bump pytest from 8.4.2 to 9.0.0 ([`18a5c28`](https://github.com/Bluetooth-Devices/bthome-ble/commit/18a5c2876ac3c7f6ccc89b692ca1358351f05d64))
+
+
+- Bump bluetooth-data-tools from 1.28.3 to 1.28.4 ([`478f553`](https://github.com/Bluetooth-Devices/bthome-ble/commit/478f553de2d5e4c17de731a0da014b95b968f333))
+
+
+- Pre-commit autoupdate ([`e6cd525`](https://github.com/Bluetooth-Devices/bthome-ble/commit/e6cd52533bef98bdbd6bf2249ae6ea7b4d883342))
+
+
 ## v3.15.0 (2025-10-21)
 
 ### Features

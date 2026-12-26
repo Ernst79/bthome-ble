@@ -1,6 +1,6 @@
 [project]
 name = "bthome-ble"
-version = "3.15.0"
+version = "3.27.1"
 description = "BThome BLE support"
 authors = [{ name = "Ernst Klamer", email = "e.klamer@gmail.com" }]
 license = "MIT"
@@ -27,17 +27,17 @@ packages = [
 ]
 
 [tool.poetry.dependencies]
-python = "^3.11,<3.14"
+python = "^3.11,<3.16"
 
 # Documentation Dependencies
-Sphinx = {version = ">=5,<9", optional = true}
-sphinx-rtd-theme = {version = ">=1,<4", optional = true}
-myst-parser = {version = ">=0.18,<4.1", optional = true}
-bluetooth-sensor-state-data = ">=1.6.1"
+Sphinx = {version = ">=5,<10", optional = true}
+sphinx-rtd-theme = {version = ">=3.1.1,<4", optional = true}
+myst-parser = {version = ">=5.2.1,<5.3", optional = true}
+bluetooth-sensor-state-data = ">=1.9.2"
 sensor-state-data = ">=2.19.0"
-bluetooth-data-tools = ">=0.1.2"
-cryptography = ">=40.0.0"
-habluetooth = ">=3.0"
+bluetooth-data-tools = ">=1.29.24"
+cryptography = ">=47.0.0"
+habluetooth = ">=9.0.0"
 
 [tool.poetry.extras]
 docs = [
@@ -47,8 +47,8 @@ docs = [
 ]
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^9.0"
-pytest-cov = "^7.0"
+pytest = "^9.2"
+pytest-cov = "^7.1"
 
 [tool.semantic_release]
 branch = "main"
@@ -71,9 +71,27 @@ exclude_lines = [
     "raise NotImplementedError",
 ]
 
-[tool.isort]
-profile = "black"
-known_first_party = ["bthome_ble", "tests"]
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes
+    "I",     # isort
+    "UP",    # pyupgrade
+    "PT006",   # pytest-parametrize-names-wrong-type
+    "PT007",   # pytest-parametrize-values-wrong-type
+    "PLC0415", # import-outside-top-level
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 100
+
+[tool.ruff.lint.isort]
+known-first-party = ["bthome_ble", "tests"]
 
 [tool.mypy]
 check_untyped_defs = true
